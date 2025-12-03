@@ -31,7 +31,7 @@ function App() {
 
   const fetchConversations = async () => {
     try {
-      const response = await axios.get('http://localhost:8000/conversations', {
+      const response = await axios.get('/api/conversations', {
         headers: { Authorization: `Bearer ${token}` }
       });
       setConversations(response.data);
@@ -42,7 +42,7 @@ function App() {
 
   const fetchHistory = async (conversationId) => {
     try {
-      const response = await axios.get(`http://localhost:8000/history?conversation_id=${conversationId || ''}`, {
+      const response = await axios.get(`/api/history?conversation_id=${conversationId || ''}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setMessages(response.data);
@@ -57,7 +57,7 @@ function App() {
       const formData = new FormData();
       formData.append('username', username);
       formData.append('password', password);
-      const response = await axios.post('http://localhost:8000/token', formData);
+      const response = await axios.post('/api/token', formData);
       const newToken = response.data.access_token;
       setToken(newToken);
       localStorage.setItem('token', newToken);
@@ -72,7 +72,7 @@ function App() {
   const handleRegister = async (e) => {
     e.preventDefault();
     try {
-      await axios.post('http://localhost:8000/register', { username, password });
+      await axios.post('/api/register', { username, password });
       alert('Registration successful! Please login.');
       setIsRegistering(false);
     } catch (error) {
@@ -99,14 +99,14 @@ function App() {
 
     try {
       const response = await axios.post(
-        'http://localhost:8000/chat',
+        '/api/chat',
         { message: input, conversation_id: currentConversationId },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      
+
       const botMessage = { message: response.data.response, sender: 'bot' };
       setMessages((prev) => [...prev, botMessage]);
-      
+
       if (!currentConversationId && response.data.conversation_id) {
         setCurrentConversationId(response.data.conversation_id);
         fetchConversations();
@@ -168,7 +168,7 @@ function App() {
 
   return (
     <div className="flex h-screen bg-gray-100">
-      <Sidebar 
+      <Sidebar
         conversations={conversations}
         onSelectConversation={handleSelectConversation}
         onNewChat={handleNewChat}
@@ -190,9 +190,8 @@ function App() {
           ) : (
             messages.map((msg, index) => (
               <div key={index} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-xs md:max-w-md p-3 rounded-lg ${
-                  msg.sender === 'user' ? 'bg-blue-500 text-white' : 'bg-white text-gray-800 shadow'
-                }`}>
+                <div className={`max-w-xs md:max-w-md p-3 rounded-lg ${msg.sender === 'user' ? 'bg-blue-500 text-white' : 'bg-white text-gray-800 shadow'
+                  }`}>
                   {msg.message}
                 </div>
               </div>

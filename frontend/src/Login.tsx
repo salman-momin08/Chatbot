@@ -15,7 +15,7 @@ export default function Login() {
       formData.append('username', username);
       formData.append('password', password);
 
-      const response = await fetch('http://localhost:8000/token', {
+      const response = await fetch('/api/token', {
         method: 'POST',
         body: formData,
       });
